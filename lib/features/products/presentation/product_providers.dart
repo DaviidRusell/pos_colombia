@@ -34,3 +34,11 @@ final productsProvider = StreamProvider<List<Product>>((ref) {
   final query = ref.watch(productSearchProvider);
   return ref.watch(productRepositoryProvider).watchAll(query: query);
 });
+
+/// Búsqueda independiente de la lista principal, para selectores.
+final productPickerProvider = StreamProvider.family<List<Product>, String>((
+  ref,
+  query,
+) {
+  return ref.watch(productRepositoryProvider).watchAll(query: query);
+});
