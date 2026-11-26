@@ -15,14 +15,55 @@ class Products extends Table {
   IntColumn get stock => integer().withDefault(const Constant(0))();
   IntColumn get minStock => integer().withDefault(const Constant(0))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
-  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt =>
+      dateTime().withDefault(currentDateAndTime)();
 }
 
-@DriftDatabase(tables: [Products])
+@DataClassName('SupplierRow')
+class Suppliers extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
+  TextColumn get document => text().withDefault(const Constant(''))();
+  TextColumn get phone => text().withDefault(const Constant(''))();
+  TextColumn get email => text().withDefault(const Constant(''))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+}
+
+/// Historial de movimientos. [quantity] siempre es positiva;
+/// el sentido (suma o resta) lo define [type].
+@DataClassName('StockMovementRow')
+class StockMovements extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get productId => integer().references(Products, #id)();
+  TextColumn get type => text()();
+  IntColumn get quantity => integer()();
+  IntColumn get unitCost => integer().nullable()();
+  IntColumn get supplierId =>
+      integer().nullable().references(Suppliers, #id)();
+  TextColumn get reason => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt =>
+      dateTime().withDefault(currentDateAndTime)();
+}
+
+@DriftDatabase(tables: [Products, Suppliers, StockMovements])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: 'pos_colombia'));
+      : super(executor ?? driftDatabase(name: 'pos_colombia'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(suppliers);
+            await m.createTable(stockMovements);
+          }
+        },
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
 }
