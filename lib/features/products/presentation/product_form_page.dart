@@ -6,15 +6,18 @@ import '../domain/product.dart';
 import 'product_providers.dart';
 
 class ProductFormPage extends ConsumerStatefulWidget {
-  const ProductFormPage({super.key, this.product});
+  const ProductFormPage({super.key, this.product, this.initialBarcode});
   final Product? product;
+  final String? initialBarcode;
 
   @override
   ConsumerState<ProductFormPage> createState() => _ProductFormPageState();
 }
 
 class _ProductFormPageState extends ConsumerState<ProductFormPage> {
-  late final _barcode = TextEditingController(text: widget.product?.barcode);
+  late final _barcode = TextEditingController(
+    text: widget.product?.barcode ?? widget.initialBarcode,
+  );
   late final _name = TextEditingController(text: widget.product?.name);
   late final _cost = TextEditingController(
     text: '${widget.product?.cost ?? 0}',

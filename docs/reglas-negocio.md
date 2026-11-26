@@ -11,3 +11,10 @@
 - Baja y devoluciones exigen motivo. El proveedor es opcional.
 - Una entrada con costo unitario actualiza el costo al último pagado.
 - Las devoluciones de cliente facturadas requerirán nota crédito (módulo de facturación).
+
+## Conteo con cámara
+- Escanear un producto existente pide la cantidad y la SUMA al stock actual.
+- Producto no registrado: se ofrece crearlo y luego se pide la cantidad.
+- Cada conteo queda como movimiento "count" en el historial.
+- Mientras hay un diálogo abierto, el escáner ignora nuevas lecturas.
+- Esta pantalla nunca muestra anuncios.

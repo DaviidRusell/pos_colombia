@@ -39,6 +39,7 @@ dependencies:
   intl: ^0.20.3
   drift: ^2.35.4
   drift_flutter: ^0.3.1
+  mobile_scanner: ^7.5.0
 
 dev_dependencies:
   flutter_test:
