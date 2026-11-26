@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/movement_type.dart';
 import 'inventory_providers.dart';
 import 'movement_form_page.dart';
+import 'count_page.dart';
 
 class InventoryPage extends ConsumerWidget {
   const InventoryPage({super.key});
@@ -16,7 +17,7 @@ class InventoryPage extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final t in MovementType.values)
+            for (final t in MovementType.values.where((t) => t.manual))
               ListTile(
                 leading: Icon(
                   t.increasesStock ? Icons.add_circle : Icons.remove_circle,
@@ -40,7 +41,18 @@ class InventoryPage extends ConsumerWidget {
     final movements = ref.watch(movementsProvider);
     final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
     return Scaffold(
-      appBar: AppBar(title: const Text('Inventario')),
+      appBar: AppBar(
+        title: const Text('Inventario'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.of(
+              context,
+            ).push<void>(MaterialPageRoute(builder: (_) => const CountPage())),
+            icon: const Icon(Icons.qr_code_scanner),
+            label: const Text('Conteo'),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _chooseType(context),
         icon: const Icon(Icons.swap_vert),

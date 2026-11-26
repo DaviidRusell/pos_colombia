@@ -27,48 +27,66 @@ void main() {
   Future<Product> current() async => (await products.findByBarcode('7701'))!;
 
   test('una entrada suma stock y actualiza el costo', () async {
-    await inventory.register(StockMovement(
-      productId: productId,
-      type: MovementType.entry,
-      quantity: 5,
-      unitCost: 3000,
-    ));
+    await inventory.register(
+      StockMovement(
+        productId: productId,
+        type: MovementType.entry,
+        quantity: 5,
+        unitCost: 3000,
+      ),
+    );
     final p = await current();
     expect(p.stock, 15);
     expect(p.cost, 3000);
   });
 
   test('una baja resta stock', () async {
-    await inventory.register(StockMovement(
-      productId: productId,
-      type: MovementType.writeOff,
-      quantity: 4,
-      reason: 'Vencido',
-    ));
+    await inventory.register(
+      StockMovement(
+        productId: productId,
+        type: MovementType.writeOff,
+        quantity: 4,
+        reason: 'Vencido',
+      ),
+    );
     expect((await current()).stock, 6);
   });
 
   test('una devolución de cliente suma stock', () async {
-    await inventory.register(StockMovement(
-      productId: productId,
-      type: MovementType.customerReturn,
-      quantity: 2,
-      reason: 'Empaque dañado',
-    ));
+    await inventory.register(
+      StockMovement(
+        productId: productId,
+        type: MovementType.customerReturn,
+        quantity: 2,
+        reason: 'Empaque dañado',
+      ),
+    );
     expect((await current()).stock, 12);
   });
 
   test('stock insuficiente falla y no deja rastro', () async {
     await expectLater(
-      inventory.register(StockMovement(
-        productId: productId,
-        type: MovementType.writeOff,
-        quantity: 99,
-        reason: 'Pérdida',
-      )),
+      inventory.register(
+        StockMovement(
+          productId: productId,
+          type: MovementType.writeOff,
+          quantity: 99,
+          reason: 'Pérdida',
+        ),
+      ),
       throwsA(isA<InsufficientStockException>()),
     );
     expect((await current()).stock, 10);
     expect(await inventory.watchHistory().first, isEmpty);
+  });
+  test('un conteo suma al stock existente', () async {
+    await inventory.register(
+      StockMovement(
+        productId: productId,
+        type: MovementType.count,
+        quantity: 7,
+      ),
+    );
+    expect((await current()).stock, 17);
   });
 }
