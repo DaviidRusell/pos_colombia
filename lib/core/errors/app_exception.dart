@@ -15,3 +15,8 @@ class DuplicateBarcodeException extends AppException {
   const DuplicateBarcodeException()
     : super('Ya existe un producto con ese código de barras');
 }
+
+class InsufficientStockException extends AppException {
+  InsufficientStockException(int available)
+    : super('Stock insuficiente. Disponible: $available');
+}
