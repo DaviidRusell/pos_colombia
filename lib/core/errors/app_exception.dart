@@ -24,3 +24,14 @@ class InsufficientStockException extends AppException {
             : 'Stock insuficiente de $productName. Disponible: $available',
       );
 }
+
+class OfflineException extends AppException {
+  const OfflineException()
+    : super(
+        'Sin conexión a internet. La factura electrónica requiere conexión.',
+      );
+}
+
+class InvoiceException extends AppException {
+  const InvoiceException(super.message);
+}

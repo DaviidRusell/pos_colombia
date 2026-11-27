@@ -66,6 +66,7 @@ class Sales extends Table {
   IntColumn get total => integer()();
   TextColumn get invoiceStatus =>
       text().withDefault(const Constant('pending'))();
+  TextColumn get invoiceError => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -84,37 +85,74 @@ class SaleItems extends Table {
   IntColumn get lineTotal => integer()();
 }
 
-@DriftDatabase(tables: [
-  Products,
-  Suppliers,
-  StockMovements,
-  Customers,
-  Sales,
-  SaleItems,
-])
-class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor])
-      : super(executor ?? driftDatabase(name: 'pos_colombia'));
+/// Factura emitida. [requestJson] es la copia fija de lo que se facturó.
+@DataClassName('InvoiceRow')
+class Invoices extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get saleId => integer().references(Sales, #id).unique()();
+  TextColumn get number => text()();
+  TextColumn get cufe => text()();
+  TextColumn get qrData => text()();
+  TextColumn get pdfUrl => text().nullable()();
+  TextColumn get emailSentTo => text().nullable()();
+  BoolColumn get isSimulated => boolean().withDefault(const Constant(false))();
+  TextColumn get requestJson => text()();
+  DateTimeColumn get issuedAt => dateTime()();
+}
+
+/// Configuración clave-valor (datos del emisor, etc.).
+@DataClassName('SettingRow')
+class AppSettings extends Table {
+  TextColumn get settingKey => text()();
+  TextColumn get settingValue => text()();
 
   @override
-  int get schemaVersion => 3;
+  Set<Column> get primaryKey => {settingKey};
+}
+
+@DriftDatabase(
+  tables: [
+    Products,
+    Suppliers,
+    StockMovements,
+    Customers,
+    Sales,
+    SaleItems,
+    Invoices,
+    AppSettings,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase([QueryExecutor? executor])
+    : super(executor ?? driftDatabase(name: 'pos_colombia'));
+
+  @override
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.createTable(suppliers);
-            await m.createTable(stockMovements);
-          }
-          if (from < 3) {
-            await m.createTable(customers);
-            await m.createTable(sales);
-            await m.createTable(saleItems);
-          }
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(suppliers);
+        await m.createTable(stockMovements);
+      }
+      if (from < 3) {
+        await m.createTable(customers);
+        await m.createTable(sales);
+        await m.createTable(saleItems);
+      }
+      // Si venía de <3, `sales` ya se creó con invoiceError.
+      if (from >= 3 && from < 4) {
+        await m.addColumn(sales, sales.invoiceError);
+      }
+      if (from < 4) {
+        await m.createTable(invoices);
+        await m.createTable(appSettings);
+      }
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }
