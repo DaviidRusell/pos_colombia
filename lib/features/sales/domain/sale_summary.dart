@@ -1,3 +1,4 @@
+import '../../invoicing/domain/invoice_status.dart';
 import 'payment_method.dart';
 
 class SaleSummary {
@@ -8,6 +9,7 @@ class SaleSummary {
     required this.total,
     required this.paymentMethod,
     required this.invoiceStatus,
+    this.invoiceError,
   });
 
   final int id;
@@ -15,5 +17,6 @@ class SaleSummary {
   final String customerName;
   final int total;
   final PaymentMethod paymentMethod;
-  final String invoiceStatus;
+  final InvoiceStatus invoiceStatus;
+  final String? invoiceError;
 }

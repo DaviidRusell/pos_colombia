@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../invoicing/domain/invoice_status.dart';
 import '../../../core/database/app_database.dart';
 import '../../inventory/data/stock_ledger.dart';
 import '../../inventory/domain/movement_type.dart';
@@ -81,7 +82,8 @@ class SaleRepositoryImpl implements SaleRepository {
               r.readTableOrNull(_db.customers)?.name ?? 'Consumidor final',
           total: s.total,
           paymentMethod: PaymentMethod.values.byName(s.paymentMethod),
-          invoiceStatus: s.invoiceStatus,
+          invoiceStatus: InvoiceStatus.values.byName(s.invoiceStatus),
+          invoiceError: s.invoiceError,
         );
       }).toList(),
     );

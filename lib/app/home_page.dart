@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../features/customers/presentation/customers_page.dart';
 import '../features/inventory/presentation/inventory_page.dart';
 import '../features/products/presentation/products_page.dart';
 import '../features/sales/presentation/sales_page.dart';
-import '../features/suppliers/presentation/suppliers_page.dart';
+import 'more_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -20,8 +19,7 @@ class _HomePageState extends State<HomePage> {
     SalesPage(),
     ProductsPage(),
     InventoryPage(),
-    CustomersPage(),
-    SuppliersPage(),
+    MorePage(),
   ];
 
   @override
@@ -41,11 +39,7 @@ class _HomePageState extends State<HomePage> {
             icon: Icon(Icons.inventory_2),
             label: 'Inventario',
           ),
-          NavigationDestination(icon: Icon(Icons.people), label: 'Clientes'),
-          NavigationDestination(
-            icon: Icon(Icons.local_shipping),
-            label: 'Proveedores',
-          ),
+          NavigationDestination(icon: Icon(Icons.more_horiz), label: 'Más'),
         ],
       ),
     );
