@@ -15,6 +15,8 @@ import '../../products/presentation/product_providers.dart';
 import '../domain/payment_method.dart';
 import 'sales_history_page.dart';
 import 'sales_providers.dart';
+import '../../printing/presentation/printing_providers.dart';
+import '../../settings/presentation/settings_providers.dart';
 
 class SalesPage extends ConsumerStatefulWidget {
   const SalesPage({super.key});
@@ -26,6 +28,16 @@ class SalesPage extends ConsumerStatefulWidget {
 class _SalesPageState extends ConsumerState<SalesPage> {
   bool _scannerOn = false;
   bool _saving = false;
+
+  Future<void> _autoPrint(int saleId) async {
+    final config = await ref.read(settingsRepositoryProvider).loadPrinter();
+    if (!mounted || !config.autoPrint || !config.isConfigured) return;
+    try {
+      await ref.read(printReceiptProvider).invoice(saleId);
+    } on AppException catch (e) {
+      _message('No se imprimió: ${e.message}');
+    }
+  }
 
   void _message(String text, {SnackBarAction? action}) {
     if (!mounted) return;
@@ -99,6 +111,8 @@ class _SalesPageState extends ConsumerState<SalesPage> {
 
     if (result == null || !mounted) return;
     if (result.invoiced) {
+      await _autoPrint(result.saleId);
+      if (!mounted) return;
       await navigator.push<void>(
         MaterialPageRoute(builder: (_) => InvoicePage(saleId: result!.saleId)),
       );
