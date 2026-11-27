@@ -103,7 +103,7 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
           _field('Código de barras', _barcode),
           _field('Nombre', _name),
           _field('Costo', _cost, number: true),
-          _field('Precio de venta', _price, number: true),
+          _field('Precio de venta (IVA incluido)', _price, number: true),
           _field('IVA %', _tax, number: true),
           Wrap(
             spacing: 8,
