@@ -64,6 +64,17 @@ void main() {
     expect((await current()).stock, 12);
   });
 
+  test('un conteo suma al stock existente', () async {
+    await inventory.register(
+      StockMovement(
+        productId: productId,
+        type: MovementType.count,
+        quantity: 7,
+      ),
+    );
+    expect((await current()).stock, 17);
+  });
+
   test('stock insuficiente falla y no deja rastro', () async {
     await expectLater(
       inventory.register(
@@ -78,15 +89,5 @@ void main() {
     );
     expect((await current()).stock, 10);
     expect(await inventory.watchHistory().first, isEmpty);
-  });
-  test('un conteo suma al stock existente', () async {
-    await inventory.register(
-      StockMovement(
-        productId: productId,
-        type: MovementType.count,
-        quantity: 7,
-      ),
-    );
-    expect((await current()).stock, 17);
   });
 }
