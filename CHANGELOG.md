@@ -21,3 +21,8 @@
 - Facturación electrónica detrás de `InvoiceProvider` (proveedor simulado).
 - Configuración de datos del emisor. Pestaña "Más". Migración de base de datos a v4.
 - Factura con QR y CUFE; reintento de facturas pendientes.
+
+### Agregado
+- Facturación electrónica detrás de `InvoiceProvider` (proveedor simulado).
+- Configuración de datos del emisor. Pestaña "Más". Migración de base de datos a v4.
+- Factura con QR y CUFE; reintento de facturas pendientes.
