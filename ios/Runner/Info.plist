@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Se usa Bluetooth para conectar la impresora térmica de facturas.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Se usa Bluetooth para conectar la impresora térmica de facturas.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Se usa la cámara para escanear códigos de barras de los productos.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
