@@ -16,3 +16,8 @@
 - Clientes con tipo de documento; consumidor final por defecto.
 - Ventas: carrito, escáner, búsqueda, IVA incluido, medio de pago e historial.
 - Libro de stock compartido (StockLedger). Migración de base de datos a v3.
+
+### Agregado
+- Facturación electrónica detrás de `InvoiceProvider` (proveedor simulado).
+- Configuración de datos del emisor. Pestaña "Más". Migración de base de datos a v4.
+- Factura con QR y CUFE; reintento de facturas pendientes.

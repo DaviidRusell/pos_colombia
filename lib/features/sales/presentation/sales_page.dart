@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../invoicing/presentation/invoice_page.dart';
+import '../domain/checkout_sale.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/barcode_scanner_view.dart';
@@ -81,16 +83,30 @@ class _SalesPageState extends ConsumerState<SalesPage> {
   Future<void> _charge() async {
     final cart = ref.read(cartProvider);
     final notifier = ref.read(cartProvider.notifier);
-    final complete = ref.read(completeSaleProvider);
+    final checkout = ref.read(checkoutSaleProvider);
+    final navigator = Navigator.of(context);
     setState(() => _saving = true);
+
+    CheckoutResult? result;
     try {
-      final saleId = await complete(cart);
+      result = await checkout(cart);
       notifier.clear();
-      _message('Venta #$saleId registrada');
     } on AppException catch (e) {
       _message(e.message);
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+
+    if (result == null || !mounted) return;
+    if (result.invoiced) {
+      await navigator.push<void>(
+        MaterialPageRoute(builder: (_) => InvoicePage(saleId: result!.saleId)),
+      );
+    } else {
+      _message(
+        'Venta #${result.saleId} guardada. '
+        'Factura pendiente: ${result.invoiceError}',
+      );
     }
   }
 

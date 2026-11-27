@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'customer_mapper.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/errors/app_exception.dart';
 import '../domain/customer.dart';
@@ -18,7 +19,7 @@ class CustomerRepositoryImpl implements CustomerRepository {
     if (text.isNotEmpty) {
       select.where((t) => t.name.like('%$text%') | t.document.like('%$text%'));
     }
-    return select.watch().map((rows) => rows.map(_toEntity).toList());
+    return select.watch().map((rows) => rows.map((r) => r.toEntity()).toList());
   }
 
   @override
@@ -49,14 +50,4 @@ class CustomerRepositoryImpl implements CustomerRepository {
   Future<void> archive(int id) =>
       (_db.update(_db.customers)..where((t) => t.id.equals(id)))
           .write(const CustomersCompanion(isActive: Value(false)));
-
-  Customer _toEntity(CustomerRow r) => Customer(
-        id: r.id,
-        name: r.name,
-        document: r.document,
-        documentType: DocumentType.values.byName(r.documentType),
-        email: r.email,
-        phone: r.phone,
-        address: r.address,
-      );
 }
