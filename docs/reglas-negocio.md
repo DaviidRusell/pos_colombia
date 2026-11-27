@@ -29,3 +29,10 @@
 - Los ítems copian nombre, código y precio al momento de vender.
 - La pantalla de venta nunca muestra anuncios.
 - Estado de factura: "pending" hasta el módulo de facturación (Paso 6).
+
+## Impresión
+- Solo se imprime una factura ya emitida, usando su copia fija.
+- La impresora (MAC, nombre, ancho 58/80 mm, auto-impresión) se guarda en configuración.
+- Si la impresión automática falla, la venta no se cancela.
+- El ticket se imprime en ASCII para compatibilidad con impresoras económicas.
+- En iOS los dispositivos Bluetooth clásico no aparecen: usar PDF o AirPrint.

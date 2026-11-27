@@ -26,3 +26,8 @@
 - Facturación electrónica detrás de `InvoiceProvider` (proveedor simulado).
 - Configuración de datos del emisor. Pestaña "Más". Migración de base de datos a v4.
 - Factura con QR y CUFE; reintento de facturas pendientes.
+
+### Agregado
+- Impresión Bluetooth térmica (58/80 mm) con QR, e impresión automática opcional.
+- PDF de la factura, compartir e impresión del sistema (AirPrint).
+- Configuración de impresora.

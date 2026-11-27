@@ -18,3 +18,10 @@
 3. Cambiar `invoiceGatewayProvider`.
 4. Verificar con el proveedor: documento para consumidor final, códigos de tipo de
    documento, envío de correo y numeración.
+
+## Decisión pendiente: proveedor vs. integración directa
+- Hoy: InvoiceProvider simulado.
+- Antes de publicar: proveedor tecnológico por API (pedir precio por volumen y modalidad multiusuario).
+- Largo plazo: backend propio que firma y transmite a la DIAN. La app nunca habla
+  directo con la DIAN. Requiere ser persona jurídica habilitada como proveedor tecnológico.
+- Validar con abogado tributarista antes de decidir.
