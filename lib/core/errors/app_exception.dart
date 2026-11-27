@@ -17,6 +17,10 @@ class DuplicateBarcodeException extends AppException {
 }
 
 class InsufficientStockException extends AppException {
-  InsufficientStockException(int available)
-    : super('Stock insuficiente. Disponible: $available');
+  InsufficientStockException(int available, {String? productName})
+    : super(
+        productName == null
+            ? 'Stock insuficiente. Disponible: $available'
+            : 'Stock insuficiente de $productName. Disponible: $available',
+      );
 }

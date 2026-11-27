@@ -26,6 +26,7 @@ enum MovementType {
     requiresReason: true,
     manual: true,
   ),
+  sale('Venta', increasesStock: false, requiresReason: false, manual: false),
   count(
     'Conteo con cámara',
     increasesStock: true,
