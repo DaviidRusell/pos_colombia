@@ -18,3 +18,14 @@
 - Cada conteo queda como movimiento "count" en el historial.
 - Mientras hay un diálogo abierto, el escáner ignora nuevas lecturas.
 - Esta pantalla nunca muestra anuncios.
+
+## Clientes y ventas
+- Cliente por defecto: consumidor final, documento 222222222222 (tipo 13).
+- Ese documento está reservado y no se puede asignar a un cliente registrado.
+- El precio de venta incluye IVA; el IVA de cada línea se calcula hacia atrás
+  y se redondea al peso (TaxCalculator).
+- Una venta guarda venta, ítems y descuento de stock en una sola transacción.
+  Si un ítem no tiene stock, no se guarda nada.
+- Los ítems copian nombre, código y precio al momento de vender.
+- La pantalla de venta nunca muestra anuncios.
+- Estado de factura: "pending" hasta el módulo de facturación (Paso 6).

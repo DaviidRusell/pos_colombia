@@ -11,3 +11,8 @@
 ### Agregado
 - Conteo de inventario con cámara (suma al stock) y búsqueda manual.
 - Widget reutilizable de escáner de códigos de barras.
+
+### Agregado
+- Clientes con tipo de documento; consumidor final por defecto.
+- Ventas: carrito, escáner, búsqueda, IVA incluido, medio de pago e historial.
+- Libro de stock compartido (StockLedger). Migración de base de datos a v3.
