@@ -1,0 +1,1 @@
+- [ ] Probar impresión térmica real (58 y 80 mm) antes de publicar
