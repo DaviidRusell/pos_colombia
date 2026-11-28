@@ -83,6 +83,7 @@ class SaleItems extends Table {
   IntColumn get taxPercent => integer()();
   IntColumn get taxAmount => integer()();
   IntColumn get lineTotal => integer()();
+  IntColumn get unitCost => integer().withDefault(const Constant(0))();
 }
 
 /// Factura emitida. [requestJson] es la copia fija de lo que se facturó.
@@ -127,7 +128,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'pos_colombia'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -145,6 +146,10 @@ class AppDatabase extends _$AppDatabase {
       // Si venía de <3, `sales` ya se creó con invoiceError.
       if (from >= 3 && from < 4) {
         await m.addColumn(sales, sales.invoiceError);
+      }
+      // Si venía de <3, saleItems ya se creó con unitCost.
+      if (from >= 3 && from < 5) {
+        await m.addColumn(saleItems, saleItems.unitCost);
       }
       if (from < 4) {
         await m.createTable(invoices);

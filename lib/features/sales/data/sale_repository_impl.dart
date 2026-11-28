@@ -44,6 +44,7 @@ class SaleRepositoryImpl implements SaleRepository {
                 taxPercent: product.taxPercent,
                 taxAmount: line.tax,
                 lineTotal: line.total,
+                unitCost: Value(product.cost),
               ),
             );
         await _ledger.apply(
