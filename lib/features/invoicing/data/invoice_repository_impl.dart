@@ -138,4 +138,3 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
     return rows.map((r) => r.id).toList();
   }
 }
-  

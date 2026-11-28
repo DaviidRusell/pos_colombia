@@ -25,9 +25,11 @@ class CustomerRepositoryImpl implements CustomerRepository {
   @override
   Future<int> save(Customer c) async {
     final document = c.document.trim();
-    final same = await (_db.select(_db.customers)
-          ..where((t) => t.document.equals(document) & t.isActive.equals(true)))
-        .get();
+    final same =
+        await (_db.select(_db.customers)..where(
+              (t) => t.document.equals(document) & t.isActive.equals(true),
+            ))
+            .get();
     if (same.any((r) => r.id != c.id)) {
       throw const AppException('Ya existe un cliente con ese documento');
     }
@@ -41,13 +43,15 @@ class CustomerRepositoryImpl implements CustomerRepository {
       isActive: const Value(true),
     );
     if (c.id == null) return _db.into(_db.customers).insert(companion);
-    await (_db.update(_db.customers)..where((t) => t.id.equals(c.id!)))
-        .write(companion);
+    await (_db.update(
+      _db.customers,
+    )..where((t) => t.id.equals(c.id!))).write(companion);
     return c.id!;
   }
 
   @override
   Future<void> archive(int id) =>
-      (_db.update(_db.customers)..where((t) => t.id.equals(id)))
-          .write(const CustomersCompanion(isActive: Value(false)));
+      (_db.update(_db.customers)..where((t) => t.id.equals(id))).write(
+        const CustomersCompanion(isActive: Value(false)),
+      );
 }
