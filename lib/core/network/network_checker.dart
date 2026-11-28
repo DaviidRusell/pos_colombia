@@ -8,7 +8,7 @@ abstract interface class NetworkChecker {
 /// si el proveedor no responde, la factura queda en error y se reintenta.
 class ConnectivityNetworkChecker implements NetworkChecker {
   ConnectivityNetworkChecker([Connectivity? connectivity])
-      : _connectivity = connectivity ?? Connectivity();
+    : _connectivity = connectivity ?? Connectivity();
   final Connectivity _connectivity;
 
   @override
