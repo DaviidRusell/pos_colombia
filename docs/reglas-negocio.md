@@ -46,3 +46,7 @@
 - Stock bajo: productos con stock <= stock mínimo.
 - Se actualiza automáticamente cuando cambian las ventas.
 - Anuncios: banner permitido; intersticial solo al abrir y con intervalo mínimo.
+
+## Importar y exportar
+- Todo cambio de stock sigue pasando por un movimiento; el CSV no modifica el stock existente.
+- La importación se aplica en una sola transacción (todo o nada).

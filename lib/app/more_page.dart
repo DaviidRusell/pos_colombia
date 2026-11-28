@@ -5,6 +5,7 @@ import '../features/sales/presentation/sales_history_page.dart';
 import '../features/settings/presentation/settings_page.dart';
 import '../features/suppliers/presentation/suppliers_page.dart';
 import '../features/printing/presentation/printer_settings_page.dart';
+import '../features/data_transfer/presentation/data_page.dart';
 
 class MorePage extends StatelessWidget {
   const MorePage({super.key});
@@ -37,6 +38,11 @@ class MorePage extends StatelessWidget {
             leading: const Icon(Icons.print),
             title: const Text('Impresora'),
             onTap: () => _open(context, const PrinterSettingsPage()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.import_export),
+            title: const Text('Datos y copias de seguridad'),
+            onTap: () => _open(context, const DataPage()),
           ),
           ListTile(
             leading: const Icon(Icons.settings),

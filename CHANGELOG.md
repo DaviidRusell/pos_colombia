@@ -36,3 +36,10 @@
 - Dashboard: ventas, ticket promedio, ganancia estimada, gráfica, más vendidos,
   stock bajo y facturas pendientes.
 - Costo guardado en cada ítem de venta. Migración de base de datos a v5.
+
+### Agregado
+- Exportar e importar productos en CSV con vista previa y plantilla.
+- Copia de seguridad completa y restauración segura al reabrir la app.
+
+### Corregido
+- Un producto archivado ya no bloquea su código de barras: se reactiva al crearlo de nuevo.

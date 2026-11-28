@@ -1,7 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'database_location.dart';
+
 part 'app_database.g.dart';
+
+/// Versión actual del esquema. También valida copias de seguridad.
+const kSchemaVersion = 5;
 
 /// Tabla de productos. Montos en pesos enteros (COP).
 @DataClassName('ProductRow')
@@ -125,10 +130,18 @@ class AppSettings extends Table {
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: 'pos_colombia'));
+    : super(
+        executor ??
+            driftDatabase(
+              name: databaseName,
+              native: DriftNativeOptions(
+                databasePath: () async => (await databaseFile()).path,
+              ),
+            ),
+      );
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => kSchemaVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
