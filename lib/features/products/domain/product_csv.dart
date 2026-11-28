@@ -28,24 +28,25 @@ abstract final class ProductCsv {
 
   static final _scientific = RegExp(r'^\d+([.,]\d+)?[eE]\+?\d+$');
 
-  static String encode(Iterable<Product> products) => CsvCodec.encode([
-    headers,
-    for (final p in products)
-      [
-        p.barcode,
-        p.name,
-        '${p.cost}',
-        '${p.price}',
-        '${p.taxPercent}',
-        '${p.stock}',
-        '${p.minStock}',
-      ],
-  ]);
+  static String encode(Iterable<Product> products, {bool bom = true}) =>
+      CsvCodec.encode([
+        headers,
+        for (final p in products)
+          [
+            p.barcode,
+            p.name,
+            '${p.cost}',
+            '${p.price}',
+            '${p.taxPercent}',
+            '${p.stock}',
+            '${p.minStock}',
+          ],
+      ], bom: bom);
 
-  static String template() => CsvCodec.encode([
+  static String template({bool bom = true}) => CsvCodec.encode([
     headers,
     ['7701234567890', 'Arroz 500 g', '2500', '3200', '0', '20', '5'],
-  ]);
+  ], bom: bom);
 
   static ProductImportParse parse(String csv) {
     final rows = CsvCodec.decode(csv);

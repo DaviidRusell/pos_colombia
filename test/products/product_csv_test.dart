@@ -5,6 +5,13 @@ import 'package:pos_colombia/features/products/domain/product_csv.dart';
 import 'package:pos_colombia/features/products/domain/product_import.dart';
 
 void main() {
+  test('importa un archivo cuyo encabezado trae el BOM mal leído', () {
+    final parse = ProductCsv.parse(
+      '\u00EF\u00BB\u00BFcodigo_barras;nombre;precio\n1;Arroz;3000',
+    );
+    expect(parse.issues, isEmpty);
+    expect(parse.rows, hasLength(1));
+  });
   test('lee punto y coma, miles con punto y encabezados con tilde', () {
     final parse = ProductCsv.parse(
       'Código;Nombre;Precio;IVA\n7701;Arroz;11.900;19\n7702;Aceite;5000,00;0',

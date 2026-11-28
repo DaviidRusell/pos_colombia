@@ -20,3 +20,4 @@ Obligatorias: codigo_barras, nombre, precio.
 - Una copia de una versión de esquema más nueva se rechaza; una más vieja se migra al abrir.
 - La copia contiene datos personales de clientes (Ley 1581 de 2012): mencionarlo en la
   política de privacidad.
+- El CSV se exporta con o sin BOM según el destino; la importación tolera el BOM mal leído (ï»¿).
