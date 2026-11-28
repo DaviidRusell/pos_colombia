@@ -8,7 +8,8 @@ class ExportProductsCsv {
   const ExportProductsCsv(this._repository);
   final ProductRepository _repository;
 
-  Future<String> call() async => ProductCsv.encode(await _repository.listAll());
+  Future<String> call({bool bom = true}) async =>
+      ProductCsv.encode(await _repository.listAll(), bom: bom);
 }
 
 class PlanProductImport {
