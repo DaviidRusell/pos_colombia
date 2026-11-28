@@ -31,3 +31,8 @@
 - Impresión Bluetooth térmica (58/80 mm) con QR, e impresión automática opcional.
 - PDF de la factura, compartir e impresión del sistema (AirPrint).
 - Configuración de impresora.
+
+### Agregado
+- Dashboard: ventas, ticket promedio, ganancia estimada, gráfica, más vendidos,
+  stock bajo y facturas pendientes.
+- Costo guardado en cada ítem de venta. Migración de base de datos a v5.

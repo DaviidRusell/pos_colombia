@@ -36,3 +36,13 @@
 - Si la impresión automática falla, la venta no se cancela.
 - El ticket se imprime en ASCII para compatibilidad con impresoras económicas.
 - En iOS los dispositivos Bluetooth clásico no aparecen: usar PDF o AirPrint.
+
+## Dashboard
+- Períodos: hoy, últimos 7 días (hoy incluido) y mes calendario en curso.
+- Ventas = total cobrado con IVA. IVA se muestra aparte.
+- Ganancia estimada = ventas sin IVA - costo de lo vendido. El costo se copia al
+  ítem de venta (sale_items.unit_cost) al momento de vender.
+- Ventas anteriores a la v5 tienen costo 0: la ganancia puede estar sobreestimada.
+- Stock bajo: productos con stock <= stock mínimo.
+- Se actualiza automáticamente cuando cambian las ventas.
+- Anuncios: banner permitido; intersticial solo al abrir y con intervalo mínimo.
