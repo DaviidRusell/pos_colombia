@@ -55,8 +55,9 @@ class EscPosReceiptFormatter implements ReceiptFormatter {
     text(r.issuer.name, styles: centeredBold);
     text('NIT ${r.issuer.nit}', styles: centered);
     if (r.issuer.address.isNotEmpty) text(r.issuer.address, styles: centered);
-    if (r.issuer.phone.isNotEmpty)
+    if (r.issuer.phone.isNotEmpty) {
       text('Tel. ${r.issuer.phone}', styles: centered);
+    }
     bytes.addAll(g.hr());
 
     text('Factura N. ${res.number}', styles: PosStyles(bold: true));
