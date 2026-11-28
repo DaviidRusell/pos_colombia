@@ -2,7 +2,14 @@
 abstract final class CsvCodec {
   static const _bom = '\uFEFF';
 
-  static String encode(List<List<String>> rows, {String delimiter = ';'}) {
+  // El BOM mal leído como ANSI, que es lo que muestran algunos visores.
+  static const _mojibakeBom = '\u00EF\u00BB\u00BF';
+
+  static String encode(
+    List<List<String>> rows, {
+    String delimiter = ';',
+    bool bom = true,
+  }) {
     String escape(String value) {
       final needsQuotes =
           value.contains(delimiter) ||
@@ -13,11 +20,17 @@ abstract final class CsvCodec {
     }
 
     final body = rows.map((r) => r.map(escape).join(delimiter)).join('\r\n');
-    return '$_bom$body\r\n';
+    return '${bom ? _bom : ''}$body\r\n';
+  }
+
+  static String _stripBom(String text) {
+    if (text.startsWith(_bom)) return text.substring(1);
+    if (text.startsWith(_mojibakeBom)) return text.substring(3);
+    return text;
   }
 
   static List<List<String>> decode(String input) {
-    final text = input.startsWith(_bom) ? input.substring(1) : input;
+    final text = _stripBom(input);
     final delimiter = _detectDelimiter(text);
     final rows = <List<String>>[];
     var row = <String>[];

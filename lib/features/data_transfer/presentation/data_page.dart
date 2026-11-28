@@ -33,19 +33,19 @@ class DataPage extends ConsumerWidget {
     }
   }
 
-  Future<void> _exportProducts(WidgetRef ref) async {
-    final csv = await ref.read(exportProductsCsvProvider)();
-    await ref
-        .read(fileGatewayProvider)
-        .share(fileName: 'productos_$_stamp.csv', bytes: utf8.encode(csv));
+   Future<void> _exportProducts(WidgetRef ref, {required bool bom}) async {
+    final csv = await ref.read(exportProductsCsvProvider)(bom: bom);
+    await ref.read(fileGatewayProvider).share(
+          fileName: 'productos_$_stamp.csv',
+          bytes: utf8.encode(csv),
+        );
   }
 
-  Future<void> _shareTemplate(WidgetRef ref) => ref
-      .read(fileGatewayProvider)
-      .share(
-        fileName: 'plantilla_productos.csv',
-        bytes: utf8.encode(ProductCsv.template()),
-      );
+  Future<void> _shareTemplate(WidgetRef ref, {required bool bom}) =>
+      ref.read(fileGatewayProvider).share(
+            fileName: 'plantilla_productos.csv',
+            bytes: utf8.encode(ProductCsv.template(bom: bom)),
+          );
 
   Future<void> _importProducts(BuildContext context, WidgetRef ref) async {
     final file = await ref.read(fileGatewayProvider).pick();
@@ -116,6 +116,31 @@ class DataPage extends ConsumerWidget {
       ),
     );
   }
+  /// true = con BOM (Excel de PC), false = sin BOM (celular y otras apps).
+  Future<bool?> _chooseFormat(BuildContext context) {
+    return showModalBottomSheet<bool>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.computer),
+              title: const Text('Para Excel en computador'),
+              subtitle: const Text('Las tildes se ven bien en Excel de PC'),
+              onTap: () => Navigator.of(ctx).pop(true),
+            ),
+            ListTile(
+              leading: const Icon(Icons.smartphone),
+              title: const Text('Para celular u otras apps'),
+              subtitle: const Text('Evita caracteres raros al inicio'),
+              onTap: () => Navigator.of(ctx).pop(false),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -128,11 +153,15 @@ class DataPage extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             child: Text('Productos (CSV / Excel)', style: headerStyle),
           ),
-          ListTile(
+                    ListTile(
             leading: const Icon(Icons.upload_file),
             title: const Text('Exportar productos'),
             subtitle: const Text('Archivo CSV que abre Excel'),
-            onTap: () => _run(context, () => _exportProducts(ref)),
+            onTap: () async {
+              final bom = await _chooseFormat(context);
+              if (bom == null || !context.mounted) return;
+              await _run(context, () => _exportProducts(ref, bom: bom));
+            },
           ),
           ListTile(
             leading: const Icon(Icons.download),
@@ -140,10 +169,14 @@ class DataPage extends ConsumerWidget {
             subtitle: const Text('Verás una vista previa antes de aplicar'),
             onTap: () => _run(context, () => _importProducts(context, ref)),
           ),
-          ListTile(
+                    ListTile(
             leading: const Icon(Icons.description_outlined),
             title: const Text('Plantilla de ejemplo'),
-            onTap: () => _run(context, () => _shareTemplate(ref)),
+            onTap: () async {
+              final bom = await _chooseFormat(context);
+              if (bom == null || !context.mounted) return;
+              await _run(context, () => _shareTemplate(ref, bom: bom));
+            },
           ),
           const Divider(),
           Padding(
