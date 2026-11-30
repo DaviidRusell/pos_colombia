@@ -9,11 +9,19 @@ import '../domain/invoice_models.dart';
 
 /// Genera el PDF de la factura a partir de la copia fija guardada.
 class InvoicePdfBuilder {
+  /// Filas de la tabla de productos: encabezado y una fila por línea.
+  static List<List<String>> tableRows(InvoiceRequest request) => [
+    ['Producto', 'Cant.', 'Precio', 'Total'],
+    for (final l in request.lines)
+      [l.name, l.quantityLabel, l.priceLabel, formatCop(l.lineTotal)],
+  ];
+
   Future<Uint8List> build(InvoiceDocument doc) async {
     final r = doc.request;
     final res = doc.result;
     final date = DateFormat('dd/MM/yyyy HH:mm').format(r.issuedAt);
     final bold = pw.TextStyle(fontWeight: pw.FontWeight.bold);
+    final rows = tableRows(r);
 
     pw.Widget cell(String value, {bool right = false, pw.TextStyle? style}) =>
         pw.Padding(
@@ -71,25 +79,19 @@ class InvoicePdfBuilder {
             columnWidths: {
               0: const pw.FlexColumnWidth(5),
               1: const pw.FlexColumnWidth(2),
-              2: const pw.FlexColumnWidth(2),
-              3: const pw.FlexColumnWidth(2),
+              2: const pw.FlexColumnWidth(3),
+              3: const pw.FlexColumnWidth(3),
             },
             children: [
-              pw.TableRow(
-                children: [
-                  cell('Producto', style: bold),
-                  cell('Cant.', right: true, style: bold),
-                  cell('Precio', right: true, style: bold),
-                  cell('Total', right: true, style: bold),
-                ],
-              ),
-              for (final l in r.lines)
+              for (var i = 0; i < rows.length; i++)
                 pw.TableRow(
                   children: [
-                    cell(l.quantityLabel, right: true),
-                    cell(l.priceLabel, right: true),
-                    cell(formatCop(l.unitPrice), right: true),
-                    cell(formatCop(l.lineTotal), right: true),
+                    for (var c = 0; c < rows[i].length; c++)
+                      cell(
+                        rows[i][c],
+                        right: c > 0,
+                        style: i == 0 ? bold : null,
+                      ),
                   ],
                 ),
             ],
