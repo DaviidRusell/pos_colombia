@@ -52,7 +52,8 @@ class ImportPlan {
 }
 
 /// Decide qué crear y qué actualizar. Las columnas ausentes en el archivo
-/// no pisan los valores actuales del producto.
+/// no pisan los valores actuales, y la unidad de un producto existente
+/// nunca cambia por CSV.
 ImportPlan buildImportPlan(
   ProductImportParse parse,
   List<Product> existing, {
@@ -61,6 +62,7 @@ ImportPlan buildImportPlan(
   final byBarcode = {for (final p in existing) p.barcode: p};
   final toCreate = <Product>[];
   final toUpdate = <Product>[];
+  final issues = [...parse.issues];
   var unchanged = 0;
   var skipped = 0;
 
@@ -73,6 +75,15 @@ ImportPlan buildImportPlan(
     }
     if (!updateExisting) {
       skipped++;
+      continue;
+    }
+    if (parse.hasColumn('unidad') && incoming.unit != current.unit) {
+      issues.add(
+        ImportIssue(
+          row.line,
+          'No se puede cambiar la unidad de "${current.name}"',
+        ),
+      );
       continue;
     }
     final merged = Product(
@@ -88,6 +99,7 @@ ImportPlan buildImportPlan(
           ? incoming.minStock
           : current.minStock,
       stock: current.stock,
+      unit: current.unit,
     );
     final same =
         merged.name == current.name &&
@@ -102,11 +114,12 @@ ImportPlan buildImportPlan(
     }
   }
 
+  issues.sort((a, b) => a.line.compareTo(b.line));
   return ImportPlan(
     toCreate: toCreate,
     toUpdate: toUpdate,
     unchanged: unchanged,
     skipped: skipped,
-    issues: parse.issues,
+    issues: issues,
   );
 }

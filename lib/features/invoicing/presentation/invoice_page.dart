@@ -159,7 +159,7 @@ class _InvoiceView extends StatelessWidget {
                     children: [
                       Text(line.name),
                       Text(
-                        '${line.quantity} × ${formatCop(line.unitPrice)}'
+                        '${line.quantityLabel} × ${line.priceLabel}'
                         ' · IVA ${line.taxPercent}%',
                         style: textTheme.bodySmall,
                       ),

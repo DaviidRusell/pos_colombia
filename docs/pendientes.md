@@ -1,1 +1,4 @@
 - [ ] Probar impresión térmica real (58 y 80 mm) antes de publicar
+- [ ] Gateway Bluetooth real de la báscula (necesito marca/modelo y si es BLE o Classic)
+- [ ] Verificar con el proveedor de facturación el código de unidad para kg y lb
+- [ ] Verificar metrología legal de la báscula con la autoridad o el proveedor

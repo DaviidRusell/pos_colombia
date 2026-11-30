@@ -7,6 +7,7 @@ import '../../../core/database/app_database.dart';
 import '../domain/inventory_repository.dart';
 import '../domain/movement_type.dart';
 import '../domain/stock_movement.dart';
+import '../../../core/units/units.dart';
 
 class InventoryRepositoryImpl implements InventoryRepository {
   InventoryRepositoryImpl(this._db) : _ledger = StockLedger(_db);
@@ -45,6 +46,9 @@ class InventoryRepositoryImpl implements InventoryRepository {
           reason: m.reason,
           createdAt: m.createdAt,
           productName: r.readTable(_db.products).name,
+          unit:
+              UnitType.values.asNameMap()[r.readTable(_db.products).unitType] ??
+              UnitType.unit,
           supplierName: r.readTableOrNull(_db.suppliers)?.name,
         );
       }).toList(),

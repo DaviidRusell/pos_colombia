@@ -1,5 +1,6 @@
 import '../../../core/csv/csv_codec.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/units/units.dart';
 import '../../../core/utils/text.dart';
 import 'product.dart';
 import 'product_import.dart';
@@ -14,6 +15,7 @@ abstract final class ProductCsv {
     'iva',
     'stock',
     'stock_minimo',
+    'unidad',
   ];
 
   static const _required = ['codigo_barras', 'nombre', 'precio'];
@@ -24,28 +26,29 @@ abstract final class ProductCsv {
     'producto': 'nombre',
     'precio_de_venta': 'precio',
     'minimo': 'stock_minimo',
+    'unidad_de_medida': 'unidad',
   };
 
   static final _scientific = RegExp(r'^\d+([.,]\d+)?[eE]\+?\d+$');
 
+  static List<String> _row(Product p) => [
+    p.barcode,
+    p.name,
+    '${p.cost}',
+    '${p.price}',
+    '${p.taxPercent}',
+    formatQuantity(p.stock, p.unit),
+    formatQuantity(p.minStock, p.unit),
+    p.unit.symbol,
+  ];
+
   static String encode(Iterable<Product> products, {bool bom = true}) =>
-      CsvCodec.encode([
-        headers,
-        for (final p in products)
-          [
-            p.barcode,
-            p.name,
-            '${p.cost}',
-            '${p.price}',
-            '${p.taxPercent}',
-            '${p.stock}',
-            '${p.minStock}',
-          ],
-      ], bom: bom);
+      CsvCodec.encode([headers, for (final p in products) _row(p)], bom: bom);
 
   static String template({bool bom = true}) => CsvCodec.encode([
     headers,
-    ['7701234567890', 'Arroz 500 g', '2500', '3200', '0', '20', '5'],
+    ['7701234567890', 'Arroz 500 g', '2500', '3200', '0', '20', '5', 'und'],
+    ['2000000000001', 'Arroz a granel', '2000', '3200', '0', '50', '5', 'kg'],
   ], bom: bom);
 
   static ProductImportParse parse(String csv) {
@@ -90,11 +93,12 @@ abstract final class ProductCsv {
         if (name.length > 120) {
           throw const FormatException('El nombre supera 120 caracteres');
         }
+        final unit = _unit(cell('unidad'));
         final price = _whole(cell('precio'), 'precio', required: true)!;
         final cost = _whole(cell('costo'), 'costo') ?? 0;
         final tax = _whole(cell('iva'), 'iva') ?? 0;
-        final stock = _whole(cell('stock'), 'stock') ?? 0;
-        final minStock = _whole(cell('stock_minimo'), 'stock_minimo') ?? 0;
+        final stock = _quantity(cell('stock'), 'stock', unit);
+        final minStock = _quantity(cell('stock_minimo'), 'stock_minimo', unit);
         if (tax > 100) {
           throw const FormatException('El IVA debe estar entre 0 y 100');
         }
@@ -117,6 +121,7 @@ abstract final class ProductCsv {
               taxPercent: tax,
               stock: stock,
               minStock: minStock,
+              unit: unit,
             ),
           ),
         );
@@ -138,6 +143,39 @@ abstract final class ProductCsv {
         .trim()
         .replaceAll(RegExp(r'[\s\-]+'), '_');
     return _aliases[key] ?? key;
+  }
+
+  static UnitType _unit(String raw) {
+    switch (toPrintable(raw).toLowerCase().trim()) {
+      case '':
+      case 'und':
+      case 'u':
+      case 'unidad':
+      case 'unidades':
+        return UnitType.unit;
+      case 'kg':
+      case 'kilo':
+      case 'kilos':
+      case 'kilogramo':
+      case 'kilogramos':
+        return UnitType.kg;
+      case 'lb':
+      case 'libra':
+      case 'libras':
+        return UnitType.lb;
+    }
+    throw FormatException('Unidad no válida: "$raw" (usa und, kg o lb)');
+  }
+
+  /// Stock: enteros en unidades; decimales (coma o punto) en kg y lb.
+  static int _quantity(String raw, String field, UnitType unit) {
+    if (raw.trim().isEmpty) return 0;
+    if (!unit.isWeight) return _whole(raw, field) ?? 0;
+    final value = parseQuantity(raw.replaceAll(RegExp(r'\s'), ''), unit);
+    if (value == null) {
+      throw FormatException('Valor no válido en $field: "$raw"');
+    }
+    return value;
   }
 
   /// Pesos enteros: acepta 11900, 11.900, 11,900 y 11900,00.

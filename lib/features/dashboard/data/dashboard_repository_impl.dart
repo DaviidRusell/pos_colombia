@@ -4,10 +4,12 @@ import '../../../core/database/app_database.dart';
 import '../domain/dashboard_models.dart';
 import '../domain/dashboard_repository.dart';
 import '../domain/sales_buckets.dart';
+import '../../../core/units/units.dart';
 
 class _ProductTotals {
-  _ProductTotals(this.name);
+  _ProductTotals(this.name, this.unit);
   final String name;
+  final UnitType unit;
   int quantity = 0;
   int revenue = 0;
 }
@@ -56,19 +58,22 @@ class DashboardRepositoryImpl implements DashboardRepository {
     final byProduct = <int, _ProductTotals>{};
     for (final row in itemRows) {
       final item = row.readTable(_db.saleItems);
+      final unit = UnitType.values.asNameMap()[item.unitType] ?? UnitType.unit;
       profit +=
-          (item.lineTotal - item.taxAmount) - item.unitCost * item.quantity;
+          (item.lineTotal - item.taxAmount) -
+          unit.amountFor(item.unitCost, item.quantity);
       if (item.unitCost == 0) hasMissingCost = true;
       final totals = byProduct.putIfAbsent(
         item.productId,
-        () => _ProductTotals(item.productName),
+        () => _ProductTotals(item.productName, unit),
       );
       totals.quantity += item.quantity;
       totals.revenue += item.lineTotal;
     }
 
+    // Por ingresos: no se pueden sumar unidades con kilos.
     final ranking = byProduct.values.toList()
-      ..sort((a, b) => b.quantity.compareTo(a.quantity));
+      ..sort((a, b) => b.revenue.compareTo(a.revenue));
 
     return DashboardData(
       period: period,
@@ -79,7 +84,7 @@ class DashboardRepositoryImpl implements DashboardRepository {
       hasMissingCost: hasMissingCost,
       topProducts: [
         for (final t in ranking.take(5))
-          TopProduct(name: t.name, quantity: t.quantity, revenue: t.revenue),
+          TopProduct(name: t.name, quantity: t.quantity, revenue: t.revenue,unit: t.unit,),
       ],
       buckets: bucketize(
         period,

@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/errors/app_exception.dart';
 import '../domain/movement_type.dart';
+import '../../../core/units/units.dart';
 
 /// Aplica un movimiento: valida stock, guarda el historial y actualiza el
 /// producto. Debe llamarse dentro de una transacción de la base de datos.
@@ -28,9 +29,12 @@ class StockLedger {
     final delta = type.increasesStock ? quantity : -quantity;
     final newStock = product.stock + delta;
     if (newStock < 0) {
+      final unit =
+          UnitType.values.asNameMap()[product.unitType] ?? UnitType.unit;
       throw InsufficientStockException(
         product.stock,
         productName: product.name,
+        availableText: formatQuantityWithUnit(product.stock, unit),
       );
     }
 

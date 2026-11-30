@@ -3,6 +3,7 @@ import '../../products/domain/product.dart';
 import 'payment_method.dart';
 import 'tax_calculator.dart';
 
+/// Línea del carrito. [quantity] está en la unidad mínima del producto.
 class CartLine {
   const CartLine({required this.product, required this.quantity});
 
@@ -10,7 +11,7 @@ class CartLine {
   final int quantity;
 
   /// Total de la línea con IVA incluido.
-  int get total => product.price * quantity;
+  int get total => product.unit.amountFor(product.price, quantity);
   int get tax => TaxCalculator.includedTax(total, product.taxPercent);
   int get base => total - tax;
 
@@ -33,7 +34,6 @@ class Cart {
   int get subtotal => lines.fold(0, (sum, l) => sum + l.base);
   int get taxTotal => lines.fold(0, (sum, l) => sum + l.tax);
   int get total => lines.fold(0, (sum, l) => sum + l.total);
-  int get itemCount => lines.fold(0, (sum, l) => sum + l.quantity);
 
   Cart copyWith({
     List<CartLine>? lines,

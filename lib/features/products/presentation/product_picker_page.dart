@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'product_providers.dart';
+import '../../../core/units/units.dart';
 
 /// Pantalla para elegir un producto. Devuelve el [Product] con `pop`.
 class ProductPickerPage extends ConsumerStatefulWidget {
@@ -42,7 +43,8 @@ class _ProductPickerPageState extends ConsumerState<ProductPickerPage> {
                 itemBuilder: (_, i) => ListTile(
                   title: Text(items[i].name),
                   subtitle: Text(
-                    '${items[i].barcode} · Stock ${items[i].stock}',
+                    '${items[i].barcode} · Stock '
+                    '${formatQuantityWithUnit(items[i].stock, items[i].unit)}',
                   ),
                   onTap: () => Navigator.of(context).pop(items[i]),
                 ),

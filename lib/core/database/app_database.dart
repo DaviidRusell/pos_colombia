@@ -6,7 +6,7 @@ import 'database_location.dart';
 part 'app_database.g.dart';
 
 /// Versión actual del esquema. También valida copias de seguridad.
-const kSchemaVersion = 5;
+const kSchemaVersion = 6;
 
 /// Tabla de productos. Montos en pesos enteros (COP).
 @DataClassName('ProductRow')
@@ -17,6 +17,7 @@ class Products extends Table {
   IntColumn get cost => integer().withDefault(const Constant(0))();
   IntColumn get price => integer()();
   IntColumn get taxPercent => integer().withDefault(const Constant(0))();
+  TextColumn get unitType => text().withDefault(const Constant('unit'))();
   IntColumn get stock => integer().withDefault(const Constant(0))();
   IntColumn get minStock => integer().withDefault(const Constant(0))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
@@ -89,6 +90,7 @@ class SaleItems extends Table {
   IntColumn get taxAmount => integer()();
   IntColumn get lineTotal => integer()();
   IntColumn get unitCost => integer().withDefault(const Constant(0))();
+  TextColumn get unitType => text().withDefault(const Constant('unit'))();
 }
 
 /// Factura emitida. [requestJson] es la copia fija de lo que se facturó.
@@ -168,7 +170,14 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(invoices);
         await m.createTable(appSettings);
       }
+      if (from < 6) {
+        await m.addColumn(products, products.unitType);
+      }
+      if (from >= 3 && from < 6) {
+        await m.addColumn(saleItems, saleItems.unitType);
+      }
     },
+
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

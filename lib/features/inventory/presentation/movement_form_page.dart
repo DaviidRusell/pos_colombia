@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/units/units.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../products/domain/product.dart';
 import '../../products/presentation/product_picker_page.dart';
+import '../../scale/presentation/weight_dialog.dart';
 import '../../suppliers/presentation/supplier_providers.dart';
 import '../domain/movement_type.dart';
 import '../domain/stock_movement.dart';
@@ -25,6 +27,8 @@ class _MovementFormPageState extends ConsumerState<MovementFormPage> {
   Product? _product;
   int? _supplierId;
 
+  UnitType get _unit => _product?.unit ?? UnitType.unit;
+
   @override
   void dispose() {
     _quantity.dispose();
@@ -37,7 +41,27 @@ class _MovementFormPageState extends ConsumerState<MovementFormPage> {
     final picked = await Navigator.of(context).push<Product>(
       MaterialPageRoute(builder: (_) => const ProductPickerPage()),
     );
-    if (picked != null) setState(() => _product = picked);
+    if (picked != null) {
+      setState(() {
+        _product = picked;
+        _quantity.clear();
+      });
+    }
+  }
+
+  Future<void> _useScale() async {
+    final product = _product;
+    if (product == null) return;
+    final quantity = await showWeightDialog(
+      context,
+      product: product,
+      showTotal: false,
+      showCurrentStock: true,
+      confirmLabel: 'Usar peso',
+    );
+    if (quantity != null) {
+      setState(() => _quantity.text = formatQuantity(quantity, product.unit));
+    }
   }
 
   Future<void> _save() async {
@@ -55,7 +79,7 @@ class _MovementFormPageState extends ConsumerState<MovementFormPage> {
         StockMovement(
           productId: product.id!,
           type: widget.type,
-          quantity: int.tryParse(_quantity.text.trim()) ?? 0,
+          quantity: parseQuantity(_quantity.text, product.unit) ?? 0,
           unitCost: widget.type == MovementType.entry
               ? int.tryParse(_unitCost.text.trim())
               : null,
@@ -73,6 +97,8 @@ class _MovementFormPageState extends ConsumerState<MovementFormPage> {
   Widget build(BuildContext context) {
     final type = widget.type;
     final suppliers = ref.watch(suppliersProvider).value ?? const [];
+    final weight = _unit.isWeight;
+
     return Scaffold(
       appBar: AppBar(title: Text(type.label)),
       body: ListView(
@@ -84,14 +110,31 @@ class _MovementFormPageState extends ConsumerState<MovementFormPage> {
             label: Text(
               _product == null
                   ? 'Elegir producto'
-                  : '${_product!.name} (stock ${_product!.stock})',
+                  : '${_product!.name} (stock '
+                        '${formatQuantityWithUnit(_product!.stock, _unit)})',
             ),
           ),
           const SizedBox(height: 12),
-          AppTextField(label: 'Cantidad', controller: _quantity, number: true),
+          AppTextField(
+            label: weight ? 'Cantidad (${_unit.symbol})' : 'Cantidad',
+            controller: _quantity,
+            number: !weight,
+            decimal: weight,
+          ),
+          if (weight)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _useScale,
+                icon: const Icon(Icons.scale),
+                label: const Text('Pesar'),
+              ),
+            ),
           if (type == MovementType.entry)
             AppTextField(
-              label: 'Costo unitario (opcional)',
+              label: weight
+                  ? 'Costo por ${_unit.symbol} (opcional)'
+                  : 'Costo unitario (opcional)',
               controller: _unitCost,
               number: true,
             ),

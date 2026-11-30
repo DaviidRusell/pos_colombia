@@ -6,6 +6,7 @@ import '../domain/movement_type.dart';
 import 'inventory_providers.dart';
 import 'movement_form_page.dart';
 import 'count_page.dart';
+import '../../../core/units/units.dart';
 
 class InventoryPage extends ConsumerWidget {
   const InventoryPage({super.key});
@@ -70,7 +71,10 @@ class InventoryPage extends ConsumerWidget {
                   final m = items[i];
                   final sign = m.type.increasesStock ? '+' : '-';
                   return ListTile(
-                    title: Text('${m.productName}  $sign${m.quantity}'),
+                    title: Text(
+                      '${m.productName}  $sign'
+                      '${formatQuantityWithUnit(m.quantity, m.unit)}',
+                    ),
                     subtitle: Text(
                       [
                         m.type.label,

@@ -6,6 +6,7 @@ import '../features/settings/presentation/settings_page.dart';
 import '../features/suppliers/presentation/suppliers_page.dart';
 import '../features/printing/presentation/printer_settings_page.dart';
 import '../features/data_transfer/presentation/data_page.dart';
+import '../features/scale/presentation/scale_page.dart';
 
 class MorePage extends StatelessWidget {
   const MorePage({super.key});
@@ -43,6 +44,11 @@ class MorePage extends StatelessWidget {
             leading: const Icon(Icons.import_export),
             title: const Text('Datos y copias de seguridad'),
             onTap: () => _open(context, const DataPage()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.scale),
+            title: const Text('Báscula'),
+            onTap: () => _open(context, const ScalePage()),
           ),
           ListTile(
             leading: const Icon(Icons.settings),
