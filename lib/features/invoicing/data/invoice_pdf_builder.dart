@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../../core/utils/money.dart';
 import '../domain/invoice_models.dart';
+import '../../../core/utils/text.dart';
 
 /// Genera el PDF de la factura a partir de la copia fija guardada.
 class InvoicePdfBuilder {
@@ -13,7 +14,12 @@ class InvoicePdfBuilder {
   static List<List<String>> tableRows(InvoiceRequest request) => [
     ['Producto', 'Cant.', 'Precio', 'Total'],
     for (final l in request.lines)
-      [l.name, l.quantityLabel, l.priceLabel, formatCop(l.lineTotal)],
+      [
+        toPdfSafe(l.name),
+        l.quantityLabel,
+        l.priceLabel,
+        formatCop(l.lineTotal),
+      ],
   ];
 
   Future<Uint8List> build(InvoiceDocument doc) async {
@@ -27,7 +33,7 @@ class InvoicePdfBuilder {
         pw.Padding(
           padding: const pw.EdgeInsets.symmetric(vertical: 3, horizontal: 2),
           child: pw.Text(
-            value,
+            toPdfSafe(value),
             style: style,
             textAlign: right ? pw.TextAlign.right : pw.TextAlign.left,
           ),
@@ -61,18 +67,21 @@ class InvoicePdfBuilder {
             ),
           pw.SizedBox(height: 12),
           pw.Text(
-            r.issuer.name,
+            toPdfSafe(r.issuer.name),
             style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
           ),
-          pw.Text('NIT ${r.issuer.nit}'),
-          if (r.issuer.address.isNotEmpty) pw.Text(r.issuer.address),
-          if (r.issuer.phone.isNotEmpty) pw.Text('Tel. ${r.issuer.phone}'),
+          pw.Text('NIT ${toPdfSafe(r.issuer.nit)}'),
+          if (r.issuer.address.isNotEmpty) pw.Text(toPdfSafe(r.issuer.address)),
+          if (r.issuer.phone.isNotEmpty)
+            pw.Text('Tel. ${toPdfSafe(r.issuer.phone)}'),
           pw.Divider(),
           pw.Text('Factura N° ${res.number}', style: bold),
           pw.Text(date),
           pw.SizedBox(height: 6),
-          pw.Text('Cliente: ${r.customer.name}'),
-          pw.Text('${r.customer.documentType.label}: ${r.customer.document}'),
+          pw.Text('Cliente: ${toPdfSafe(r.customer.name)}'),
+          pw.Text(
+            '${r.customer.documentType.label}: ${toPdfSafe(r.customer.document)}',
+          ),
           pw.Text('Pago: ${r.paymentMethod.label}'),
           pw.SizedBox(height: 10),
           pw.Table(

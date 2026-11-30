@@ -48,6 +48,28 @@ void main() {
     expect(rows[2][1], '1,25 kg');
     expect(rows[2][2], contains('/kg'));
     expect(rows.every((r) => r.length == 4), isTrue);
+    final fancy = InvoiceRequest(
+      saleId: 2,
+      issuedAt: request.issuedAt,
+      issuer: request.issuer,
+      customer: request.customer,
+      paymentMethod: request.paymentMethod,
+      lines: const [
+        InvoiceLine(
+          name: 'Café Don Juan’s',
+          barcode: '3',
+          quantity: 1,
+          unitPrice: 5000,
+          taxPercent: 0,
+          taxAmount: 0,
+          lineTotal: 5000,
+        ),
+      ],
+      subtotal: 5000,
+      taxTotal: 0,
+      total: 5000,
+    );
+    expect(InvoicePdfBuilder.tableRows(fancy)[1].first, "Café Don Juan's");
   });
 
   test('genera un PDF válido', () async {
