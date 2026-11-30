@@ -43,3 +43,8 @@
 
 ### Corregido
 - Un producto archivado ya no bloquea su código de barras: se reactiva al crearlo de nuevo.
+
+### Agregado
+- Productos a granel (kilo o libra) con cantidades decimales en venta, inventario,
+  conteo, facturas, ticket, PDF, resumen y CSV (columna unidad).
+- Diálogo de peso con báscula (simulada) o entrada manual. Migración de base de datos a v6.

@@ -3,8 +3,47 @@ import 'package:pos_colombia/core/errors/app_exception.dart';
 import 'package:pos_colombia/features/products/domain/product.dart';
 import 'package:pos_colombia/features/products/domain/product_csv.dart';
 import 'package:pos_colombia/features/products/domain/product_import.dart';
+import 'package:pos_colombia/core/units/units.dart';
 
 void main() {
+    test('productos a granel: unidad y decimales', () {
+    final parse = ProductCsv.parse(
+      'codigo_barras;nombre;precio;stock;unidad\n9;Arroz a granel;3200;12,5;kg',
+    );
+    expect(parse.issues, isEmpty);
+    final p = parse.rows.single.product;
+    expect(p.unit, UnitType.kg);
+    expect(p.stock, 12500);
+  });
+
+  test('exporta el stock a granel con decimales y la unidad', () {
+    final csv = ProductCsv.encode(
+      const [
+        Product(
+          barcode: '9',
+          name: 'Arroz',
+          price: 3200,
+          unit: UnitType.kg,
+          stock: 12500,
+        ),
+      ],
+      bom: false,
+    );
+    expect(csv, contains(';12,5;'));
+    expect(csv, contains(';kg'));
+  });
+
+  test('la importación no cambia la unidad de un producto existente', () {
+    const existing = [
+      Product(id: 1, barcode: '1', name: 'Arroz', price: 3000),
+    ];
+    final parse = ProductCsv.parse(
+      'codigo_barras;nombre;precio;unidad\n1;Arroz;3000;kg',
+    );
+    final plan = buildImportPlan(parse, existing, updateExisting: true);
+    expect(plan.toUpdate, isEmpty);
+    expect(plan.issues, hasLength(1));
+  });
   test('importa un archivo cuyo encabezado trae el BOM mal leído', () {
     final parse = ProductCsv.parse(
       '\u00EF\u00BB\u00BFcodigo_barras;nombre;precio\n1;Arroz;3000',
