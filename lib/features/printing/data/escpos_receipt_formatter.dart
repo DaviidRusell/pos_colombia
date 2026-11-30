@@ -68,10 +68,15 @@ class EscPosReceiptFormatter implements ReceiptFormatter {
 
     for (final line in r.lines) {
       text(line.name);
-      pair(
-        '${line.quantity} x ${formatCop(line.unitPrice)}',
-        formatCop(line.lineTotal),
-      );
+      if (line.unit.isWeight) {
+        text('${line.quantityLabel} x ${line.priceLabel}');
+        pair('', formatCop(line.lineTotal));
+      } else {
+        pair(
+          '${line.quantity} x ${formatCop(line.unitPrice)}',
+          formatCop(line.lineTotal),
+        );
+      }
     }
     bytes.addAll(g.hr());
 

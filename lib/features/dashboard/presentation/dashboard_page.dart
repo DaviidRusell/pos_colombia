@@ -6,6 +6,7 @@ import '../../sales/presentation/sales_history_page.dart';
 import '../domain/dashboard_models.dart';
 import 'dashboard_providers.dart';
 import 'sales_bar_chart.dart';
+import '../../../core/units/units.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -54,7 +55,12 @@ class DashboardPage extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _LowStockCard(
-            products: lowStock.map((p) => '${p.name} (${p.stock})').toList(),
+            products: lowStock
+                .map(
+                  (p) =>
+                      '${p.name} (${formatQuantityWithUnit(p.stock, p.unit)})',
+                )
+                .toList(),
           ),
         ],
       ),
@@ -151,7 +157,11 @@ class _SummaryBody extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text(p.name),
                     subtitle: Text(formatCop(p.revenue)),
-                    trailing: Text('${p.quantity} uds'),
+                    trailing: Text(
+                      p.unit.isWeight
+                          ? formatQuantityWithUnit(p.quantity, p.unit)
+                          : '${p.quantity} uds',
+                    ),
                   ),
               ],
             ),

@@ -70,7 +70,7 @@ class InvoicePdfBuilder {
           pw.Table(
             columnWidths: {
               0: const pw.FlexColumnWidth(5),
-              1: const pw.FlexColumnWidth(1),
+              1: const pw.FlexColumnWidth(2),
               2: const pw.FlexColumnWidth(2),
               3: const pw.FlexColumnWidth(2),
             },
@@ -86,8 +86,8 @@ class InvoicePdfBuilder {
               for (final l in r.lines)
                 pw.TableRow(
                   children: [
-                    cell(l.name),
-                    cell('${l.quantity}', right: true),
+                    cell(l.quantityLabel, right: true),
+                    cell(l.priceLabel, right: true),
                     cell(formatCop(l.unitPrice), right: true),
                     cell(formatCop(l.lineTotal), right: true),
                   ],

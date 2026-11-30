@@ -1,6 +1,8 @@
 import '../../customers/domain/customer.dart';
 import '../../sales/domain/payment_method.dart';
 import '../../settings/domain/issuer_profile.dart';
+import '../../../core/units/units.dart';
+import '../../../core/utils/money.dart';
 
 class InvoiceLine {
   const InvoiceLine({
@@ -11,15 +13,24 @@ class InvoiceLine {
     required this.taxPercent,
     required this.taxAmount,
     required this.lineTotal,
+    this.unit = UnitType.unit,
   });
 
   final String name;
   final String barcode;
+
+  /// En la unidad mínima de [unit] (1250 = 1,25 kg).
   final int quantity;
   final int unitPrice;
   final int taxPercent;
   final int taxAmount;
   final int lineTotal;
+  final UnitType unit;
+
+  String get quantityLabel => formatQuantityWithUnit(quantity, unit);
+  String get priceLabel => unit.isWeight
+      ? '${formatCop(unitPrice)}/${unit.symbol}'
+      : formatCop(unitPrice);
 
   Map<String, Object?> toJson() => {
     'name': name,
@@ -29,6 +40,7 @@ class InvoiceLine {
     'taxPercent': taxPercent,
     'taxAmount': taxAmount,
     'lineTotal': lineTotal,
+    'unit': unit.name,
   };
 
   factory InvoiceLine.fromJson(Map<String, dynamic> json) => InvoiceLine(
@@ -39,6 +51,7 @@ class InvoiceLine {
     taxPercent: json['taxPercent'] as int,
     taxAmount: json['taxAmount'] as int,
     lineTotal: json['lineTotal'] as int,
+    unit: UnitType.values.asNameMap()[json['unit']] ?? UnitType.unit,
   );
 }
 

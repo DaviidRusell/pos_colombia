@@ -1,32 +1,49 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/units/units.dart';
 import '../../customers/domain/customer.dart';
 import '../../products/domain/product.dart';
 import '../domain/cart.dart';
 import '../domain/payment_method.dart';
 
-/// Carrito de la venta en curso. Vive mientras la app esté abierta, aunque
-/// el usuario cambie de pestaña.
+/// Carrito de la venta en curso. Vive mientras la app esté abierta.
 class CartNotifier extends Notifier<Cart> {
   @override
   Cart build() => const Cart();
 
-  /// Suma una unidad. Lanza [InsufficientStockException] si no hay stock.
-  void add(Product product) {
+  /// Suma una unidad (productos por unidad).
+  void add(Product product) => addQuantity(product, 1);
+
+  /// Suma [quantity] a la línea del producto. Lanza [InsufficientStockException]
+  /// si supera el stock.
+  void addQuantity(Product product, int quantity) {
+    if (quantity <= 0) return;
     final lines = [...state.lines];
     final index = lines.indexWhere((l) => l.product.id == product.id);
     final current = index == -1 ? 0 : lines[index].quantity;
-    if (current + 1 > product.stock) {
-      throw InsufficientStockException(
-        product.stock,
-        productName: product.name,
-      );
-    }
+    _checkStock(product, current + quantity);
     if (index == -1) {
-      lines.add(CartLine(product: product, quantity: 1));
+      lines.add(CartLine(product: product, quantity: quantity));
     } else {
-      lines[index] = lines[index].copyWith(quantity: current + 1);
+      lines[index] = lines[index].copyWith(quantity: current + quantity);
+    }
+    state = state.copyWith(lines: lines);
+  }
+
+  /// Fija la cantidad de la línea (por ejemplo, al corregir un peso).
+  void setQuantity(Product product, int quantity) {
+    if (quantity <= 0) {
+      remove(product.id!);
+      return;
+    }
+    _checkStock(product, quantity);
+    final lines = [...state.lines];
+    final index = lines.indexWhere((l) => l.product.id == product.id);
+    if (index == -1) {
+      lines.add(CartLine(product: product, quantity: quantity));
+    } else {
+      lines[index] = lines[index].copyWith(quantity: quantity);
     }
     state = state.copyWith(lines: lines);
   }
@@ -56,4 +73,14 @@ class CartNotifier extends Notifier<Cart> {
       state = state.copyWith(paymentMethod: method);
 
   void clear() => state = const Cart();
+
+  void _checkStock(Product product, int wanted) {
+    if (wanted > product.stock) {
+      throw InsufficientStockException(
+        product.stock,
+        productName: product.name,
+        availableText: formatQuantityWithUnit(product.stock, product.unit),
+      );
+    }
+  }
 }

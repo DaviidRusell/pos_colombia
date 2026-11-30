@@ -1,3 +1,5 @@
+import '../../../core/units/units.dart';
+
 class DateRange {
   const DateRange(this.start, this.end);
 
@@ -47,11 +49,13 @@ class TopProduct {
     required this.name,
     required this.quantity,
     required this.revenue,
+    required this.unit,
   });
 
   final String name;
   final int quantity;
   final int revenue;
+  final UnitType unit;
 }
 
 class DashboardData {

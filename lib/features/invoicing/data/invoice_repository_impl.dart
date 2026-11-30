@@ -10,6 +10,7 @@ import '../../sales/domain/payment_method.dart';
 import '../../settings/domain/issuer_profile.dart';
 import '../domain/invoice_models.dart';
 import '../domain/invoice_repository.dart';
+import '../../../core/units/units.dart';
 
 class InvoiceRepositoryImpl implements InvoiceRepository {
   InvoiceRepositoryImpl(this._db);
@@ -53,6 +54,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
             taxPercent: i.taxPercent,
             taxAmount: i.taxAmount,
             lineTotal: i.lineTotal,
+            unit: UnitType.values.asNameMap()[i.unitType] ?? UnitType.unit,
           ),
       ],
       subtotal: sale.subtotal,
