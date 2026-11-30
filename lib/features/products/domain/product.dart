@@ -1,4 +1,7 @@
-/// Producto vendible. Montos en pesos enteros.
+import '../../../core/units/units.dart';
+
+/// Producto vendible. Montos en pesos enteros, por [unit].
+/// [stock] y [minStock] están en la unidad mínima (ver [UnitType]).
 class Product {
   const Product({
     this.id,
@@ -9,6 +12,7 @@ class Product {
     this.taxPercent = 0,
     this.stock = 0,
     this.minStock = 0,
+    this.unit = UnitType.unit,
   });
 
   final int? id;
@@ -19,6 +23,7 @@ class Product {
   final int taxPercent;
   final int stock;
   final int minStock;
+  final UnitType unit;
 
   bool get isLowStock => stock <= minStock;
 }

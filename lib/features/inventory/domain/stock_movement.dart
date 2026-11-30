@@ -1,7 +1,8 @@
+import '../../../core/units/units.dart';
 import 'movement_type.dart';
 
-/// Movimiento de inventario. [productName] y [supplierName] solo se llenan
-/// al leer el historial, para mostrarlos en pantalla.
+/// Movimiento de inventario. [productName], [supplierName] y [unit] solo se
+/// llenan al leer el historial. [quantity] está en la unidad mínima del producto.
 class StockMovement {
   const StockMovement({
     this.id,
@@ -14,6 +15,7 @@ class StockMovement {
     this.createdAt,
     this.productName = '',
     this.supplierName,
+    this.unit = UnitType.unit,
   });
 
   final int? id;
@@ -26,4 +28,5 @@ class StockMovement {
   final DateTime? createdAt;
   final String productName;
   final String? supplierName;
+  final UnitType unit;
 }

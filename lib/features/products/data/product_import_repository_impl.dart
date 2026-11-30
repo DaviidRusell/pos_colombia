@@ -30,6 +30,7 @@ class ProductImportRepositoryImpl implements ProductImportRepository {
             cost: product.cost,
             taxPercent: product.taxPercent,
             minStock: product.minStock,
+            unit: product.unit,
           ),
         );
         if (product.stock > 0) {

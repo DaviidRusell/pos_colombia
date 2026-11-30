@@ -11,11 +11,13 @@ import '../../products/presentation/product_providers.dart';
 import '../domain/movement_type.dart';
 import '../domain/stock_movement.dart';
 import 'inventory_providers.dart';
+import '../../../core/units/units.dart';
+import '../../scale/presentation/weight_dialog.dart';
 
 class _CountEntry {
-  const _CountEntry(this.name, this.quantity);
+  const _CountEntry(this.name, this.label);
   final String name;
-  final int quantity;
+  final String label;
 }
 
 /// Conteo con cámara: cada cantidad ingresada se SUMA al stock existente.
@@ -29,8 +31,6 @@ class CountPage extends ConsumerStatefulWidget {
 class _CountPageState extends ConsumerState<CountPage> {
   bool _busy = false;
   final List<_CountEntry> _entries = [];
-
-  int get _totalUnits => _entries.fold(0, (sum, e) => sum + e.quantity);
 
   Future<void> _handleCode(String code) async {
     if (_busy) return;
@@ -80,10 +80,21 @@ class _CountPageState extends ConsumerState<CountPage> {
 
   Future<void> _countProduct(Product product) async {
     if (!mounted) return;
-    final quantity = await showDialog<int>(
-      context: context,
-      builder: (_) => _QuantityDialog(product: product),
-    );
+    final int? quantity;
+    if (product.unit.isWeight) {
+      quantity = await showWeightDialog(
+        context,
+        product: product,
+        showTotal: false,
+        showCurrentStock: true,
+        confirmLabel: 'Sumar',
+      );
+    } else {
+      quantity = await showDialog<int>(
+        context: context,
+        builder: (_) => _QuantityDialog(product: product),
+      );
+    }
     if (quantity == null) return;
     await ref.read(registerMovementProvider)(
       StockMovement(
@@ -93,7 +104,15 @@ class _CountPageState extends ConsumerState<CountPage> {
       ),
     );
     if (!mounted) return;
-    setState(() => _entries.insert(0, _CountEntry(product.name, quantity)));
+    setState(
+      () => _entries.insert(
+        0,
+        _CountEntry(
+          product.name,
+          '+${formatQuantityWithUnit(quantity!, product.unit)}',
+        ),
+      ),
+    );
   }
 
   Future<bool?> _askCreate(String code) {
@@ -145,7 +164,7 @@ class _CountPageState extends ConsumerState<CountPage> {
           Padding(
             padding: const EdgeInsets.all(12),
             child: Text(
-              'Sesión: ${_entries.length} lecturas · $_totalUnits unidades',
+              'Sesión: ${_entries.length} lecturas',
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
@@ -159,7 +178,7 @@ class _CountPageState extends ConsumerState<CountPage> {
                     itemBuilder: (_, i) => ListTile(
                       dense: true,
                       title: Text(_entries[i].name),
-                      trailing: Text('+${_entries[i].quantity}'),
+                      trailing: Text(_entries[i].label),
                     ),
                   ),
           ),

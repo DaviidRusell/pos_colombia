@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'product_form_page.dart';
 import 'product_providers.dart';
+import '../../../core/units/units.dart';
+import '../../../core/utils/money.dart';
 
 class ProductsPage extends ConsumerWidget {
   const ProductsPage({super.key});
@@ -47,9 +49,13 @@ class ProductsPage extends ConsumerWidget {
                           title: Text(p.name),
                           subtitle: Text(
                             '${p.barcode} · IVA ${p.taxPercent}% · '
-                            'Stock ${p.stock}',
+                            'Stock ${formatQuantityWithUnit(p.stock, p.unit)}',
                           ),
-                          trailing: Text('\$${p.price}'),
+                          trailing: Text(
+                            p.unit.isWeight
+                                ? '${formatCop(p.price)}/${p.unit.symbol}'
+                                : formatCop(p.price),
+                          ),
                           leading: p.isLowStock
                               ? const Icon(
                                   Icons.warning_amber,
