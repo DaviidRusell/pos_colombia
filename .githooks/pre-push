@@ -1,0 +1,19 @@
+#!/bin/sh
+# main y develop solo reciben merges: el commit que se sube debe ser un merge.
+zero=0000000000000000000000000000000000000000
+while read local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/develop)
+      if [ "$local_sha" = "$zero" ]; then
+        echo "✖ No se borra '${remote_ref#refs/heads/}'."
+        exit 1
+      fi
+      parents=$(git rev-list --parents -n 1 "$local_sha" | wc -w | tr -d ' ')
+      if [ "$parents" -lt 3 ]; then
+        echo "✖ Push a '${remote_ref#refs/heads/}' bloqueado: el último commit no es un merge."
+        exit 1
+      fi
+      ;;
+  esac
+done
+exit 0
