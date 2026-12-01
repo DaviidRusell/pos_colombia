@@ -1,0 +1,11 @@
+#!/bin/sh
+# Mensajes convencionales: tipo(alcance): descripción. Los merges siempre pasan.
+msg=$(head -n1 "$1")
+case "$msg" in
+  Merge\ *|Revert\ *) exit 0 ;;
+esac
+echo "$msg" | grep -Eq '^(feat|fix|docs|test|chore|ci|refactor|style|perf|build|release)(\([a-z0-9_-]+\))?!?: .{3,}' || {
+  echo "✖ Mensaje inválido. Usa: tipo(alcance): descripción, en inglés e imperativo"
+  echo "  Tipos: feat, fix, docs, test, chore, ci, refactor, style, perf, build, release"
+  exit 1
+}
