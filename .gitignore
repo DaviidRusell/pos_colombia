@@ -47,3 +47,32 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 *.g.dart
+
+# --- Secretos y material de firma: NUNCA se suben ---
+
+# Firma de Android
+key.properties
+*.jks
+*.keystore
+
+# Firma de Apple
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+
+# Credenciales de las tiendas
+*service-account*.json
+*service_account*.json
+
+# Entorno local (la plantilla sin valores sí se sube)
+.env
+.env.*
+!.env.example
+*.local.json
+secrets.json
+
+# Firebase
+google-services.json
+GoogleService-Info.plist
