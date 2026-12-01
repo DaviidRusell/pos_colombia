@@ -1,0 +1,10 @@
+#!/bin/sh
+# Bloquea commits directos en main y develop. Los merges no pasan por este hook.
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+case "$branch" in
+  main|develop)
+    echo "✖ No se commitea directo en '$branch'. Crea una rama: git switch -c fix/descripcion"
+    exit 1
+    ;;
+esac
+exit 0
